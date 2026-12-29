@@ -151,6 +151,13 @@ describe("🚩 Challenge: 🎲 Dice Game", function () {
       await deployContracts();
     });
 
+    it("rejects withdrawals by a non-owner", async () => {
+      const [, outsider] = await ethers.getSigners();
+      await expect(riggedRoll.connect(outsider).withdraw(outsider.address, 1n))
+        .to.be.revertedWithCustomError(riggedRoll, "OwnableUnauthorizedAccount")
+        .withArgs(outsider.address);
+    });
+
     it("Checkpoint3: Should withdraw funds", async () => {
       console.log("\t", "💸 Funding RiggedRoll contract");
       await fundRiggedContract();

@@ -5,25 +5,24 @@ export default deployScript(
     const diceGame = env.get("DiceGame");
     const diceGameAddress = diceGame.address;
 
-    // Uncomment to deploy RiggedRoll contract
-    // const riggedRoll = await env.deploy("RiggedRoll", {
-    //   account: env.namedAccounts.deployer,
-    //   artifact: artifacts.RiggedRoll,
-    //   args: [diceGameAddress],
-    // });
+    const riggedRoll = await env.deploy("RiggedRoll", {
+      account: env.namedAccounts.deployer,
+      artifact: artifacts.RiggedRoll,
+      args: [diceGameAddress],
+    });
 
-    // Please replace the text "Your Address" with your own address.
-    // try {
-    //   await env.execute(riggedRoll, {
-    //     functionName: "transferOwnership",
-    //     args: ["Your Address"],
-    //     account: env.namedAccounts.deployer,
-    //   });
-    // } catch (err) {
-    //   console.log(err);
-    // }
-    void diceGameAddress;
-    void artifacts;
+    const owner = process.env.DICE_OWNER;
+    if (owner && (!/^0x[0-9a-fA-F]{40}$/.test(owner) || /^0x0{40}$/.test(owner))) {
+      throw new Error("Invalid DICE_OWNER address");
+    }
+    if (owner && owner.toLowerCase() !== env.namedAccounts.deployer.toLowerCase()) {
+      await env.execute(riggedRoll, {
+        functionName: "transferOwnership",
+        args: [owner as `0x${string}`],
+        account: env.namedAccounts.deployer,
+      });
+    }
   },
   { tags: ["RiggedRoll"] },
 );
+
